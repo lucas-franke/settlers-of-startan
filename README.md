@@ -53,7 +53,9 @@ The browser tests use the installed Edge (see `playwright.config.ts`).
 
 ## Publish on GitHub Pages
 
-`docs/github-pages-workflow.yml` checks, builds and publishes the site. To use it, copy it to `.github/workflows/deploy.yml`; it only runs when started by hand (**Actions → Deploy → Run workflow**).
+`.github/workflows/deploy.yml` checks, builds and publishes the site on every push to `main`. It can also be started by hand (**Actions → Deploy → Run workflow**).
+
+To set up a copy of your own:
 
 1. Create a repository on GitHub. With a free account, Pages needs it to be public.
 2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
@@ -64,6 +66,6 @@ The browser tests use the installed Edge (see `playwright.config.ts`).
    git push -u origin main
    ```
 
-4. Start **Deploy** under **Actions**. When the run under **Actions** is green, the app is at `https://<user>.github.io/<repo>/`.
+4. When the run under **Actions** is green, the app is at `https://<user>.github.io/<repo>/`.
 
 Commits carry the name and email address set in Git, and they become public with the repository. Check them with `git log` before the first push.

@@ -1,7 +1,9 @@
-# Publishes the app on GitHub Pages. Started by hand, under Actions, while the repository is private.
+# Checks, builds and publishes the app on GitHub Pages on every push to main. Can also be started by hand.
 name: Deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
