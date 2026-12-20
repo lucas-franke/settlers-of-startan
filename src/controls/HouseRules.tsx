@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { DEFAULT_RULES } from '../engine';
+import { DEFAULT_RULES, hasSwitch, wantedTerrain } from '../engine';
 import type { Rules } from '../engine';
 import { useT } from '../i18n';
-import { terrainCounts } from '../state/config';
 import { useAppStore } from '../state/store';
 import { Button } from '../ui/Button';
 import { Segmented, type SegmentedOption } from '../ui/Segmented';
@@ -37,6 +36,7 @@ function Choice<V extends string | number>({ label, value, options, onChange, he
 export function HouseRules() {
   const t = useT();
   const config = useAppStore((state) => state.config);
+  const setConfig = useAppStore((state) => state.setConfig);
   const setRule = useAppStore((state) => state.setRule);
   const resetRules = useAppStore((state) => state.resetRules);
   const { rules, seafarers } = config;
@@ -45,7 +45,9 @@ export function HouseRules() {
     <Switch label={t(`controls.${rule}`)} checked={rules[rule]} onChange={(on) => setRule(rule, on)} />
   );
 
-  const hasGold = seafarers && terrainCounts(config).gold > 0;
+  const hasGold = seafarers && wantedTerrain(config).gold > 0;
+  const goldSwitch = hasSwitch(config, 'gold');
+  const desertStays = !config.withDesert && wantedTerrain(config).desert > 0;
   const changed = (Object.keys(DEFAULT_RULES) as (keyof Rules)[]).some((key) => rules[key] !== DEFAULT_RULES[key]);
 
   return (
@@ -82,6 +84,12 @@ export function HouseRules() {
         />
         {toggle('spreadReds')}
         {toggle('noDuplicateNumberPerResource')}
+        {hasSwitch(config, 'desert') && (
+          <div>
+            <Switch label={t('controls.withDesert')} checked={config.withDesert} onChange={(withDesert) => setConfig({ withDesert })} />
+            {desertStays && <p className="text-sm">{t('controls.desertStays')}</p>}
+          </div>
+        )}
         {!seafarers && (
           <Choice<Rules['desert']>
             label={t('controls.desert')}
@@ -95,10 +103,13 @@ export function HouseRules() {
         {seafarers && toggle('spreadHarbours')}
         {toggle('harbourAwayFromOwnResource')}
       </Group>
-      {hasGold && (
+      {(goldSwitch || hasGold) && (
         <Group title={t('controls.goldGroup')}>
-          {toggle('goldWithoutReds')}
-          {config.mapKind === 'mainland' && toggle('goldOffMainIsland')}
+          {goldSwitch && (
+            <Switch label={t('controls.withGold')} checked={config.withGold} onChange={(withGold) => setConfig({ withGold })} />
+          )}
+          {hasGold && toggle('goldWithoutReds')}
+          {hasGold && config.mapKind === 'mainland' && toggle('goldOffMainIsland')}
         </Group>
       )}
       {changed && (

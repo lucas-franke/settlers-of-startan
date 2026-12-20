@@ -6,7 +6,7 @@ export {
 export type { Box, IslandRange } from './data';
 export { getTopology } from './topology';
 export { frameFor } from './frame';
-export { islandRange, resolvePreset, seaRange, terrainLimits } from './config';
+export { hasSwitch, islandRange, resolvePreset, seaRange, switchedOff, terrainLimits, wantedTerrain } from './config';
 export { generateBoard, rerollHarbours, rerollNumbers } from './generate';
 export { evaluateBoard } from './evaluate';
 export { swapTiles } from './edit';

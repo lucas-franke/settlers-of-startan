@@ -1,6 +1,7 @@
 // Keeps settings valid and rebuilds them from stored or shared data.
 import {
   DEFAULT_CONFIG, DEFAULT_RULES, PRESETS, getTopology, isBigPreset, islandRange, presetFor, seaRange, terrainLimits,
+  wantedTerrain,
 } from '../engine';
 import type { Board, GameConfig, Rules, Terrain } from '../engine';
 
@@ -8,15 +9,6 @@ export type LandTerrain = Exclude<Terrain, 'sea'>;
 export const LAND: readonly LandTerrain[] = ['wood', 'wool', 'grain', 'brick', 'ore', 'gold', 'desert'];
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-/** Terrain counts the tray shows: the preset's, with the family's changes, sea as the remainder. */
-export function terrainCounts(config: GameConfig): Record<Terrain, number> {
-  const preset = PRESETS[presetFor(config).id];
-  const counts = { ...preset.terrain, ...config.terrainOverride };
-  const cells = preset.lines.reduce((a, b) => a + b, 0);
-  counts.sea = cells - LAND.reduce((sum, terrain) => sum + counts[terrain], 0);
-  return counts;
-}
 
 function cleanOverride(config: GameConfig): GameConfig['terrainOverride'] {
   if (!config.terrainOverride) return null;
@@ -26,7 +18,7 @@ function cleanOverride(config: GameConfig): GameConfig['terrainOverride'] {
   for (const terrain of LAND) {
     override[terrain] = clamp(config.terrainOverride[terrain] ?? official[terrain], 0, limits[terrain]);
   }
-  const sea = terrainCounts({ ...config, terrainOverride: override }).sea;
+  const { sea } = wantedTerrain({ ...config, terrainOverride: override });
   const range = seaRange(config);
   if (sea < range.min || sea > range.max) return null;
   return LAND.every((terrain) => override[terrain] === official[terrain]) ? null : override;
@@ -84,6 +76,9 @@ export function configForBoard(board: Board, current: GameConfig): GameConfig {
   };
   if (seafarers) {
     const counted = Object.fromEntries(LAND.map((type) => [type, board.terrain.filter((t) => t === type).length]));
+    // A switch must not take away what the shared board shows.
+    config.withGold ||= counted.gold! > 0;
+    config.withDesert ||= counted.desert! > 0;
     // Drops the override again when the counts are the official ones.
     config.terrainOverride = cleanOverride({ ...config, terrainOverride: counted });
   }
@@ -105,7 +100,10 @@ const RULE_VALUES: Partial<Record<keyof Rules, readonly unknown[]>> = {
 /** Stored settings, or null when anything does not fit. */
 export function readConfig(value: unknown): GameConfig | null {
   if (!isRecord(value) || !isRecord(value.rules)) return null;
-  const { players, seafarers, mapKind, large, islands, terrainOverride, rules } = value;
+  // Settings stored before the switches existed have none.
+  const stored: Record<string, unknown> = { withGold: true, withDesert: true, ...value };
+  const { players, seafarers, mapKind, large, islands, terrainOverride, withGold, withDesert } = stored;
+  const { rules } = value;
   const rulesFit = (Object.keys(DEFAULT_RULES) as (keyof Rules)[]).every((key) =>
     (RULE_VALUES[key] ?? [true, false]).includes(rules[key]),
   );
@@ -119,11 +117,13 @@ export function readConfig(value: unknown): GameConfig | null {
     typeof seafarers === 'boolean' &&
     ['mainland', 'islands', 'random'].includes(mapKind as string) &&
     typeof large === 'boolean' &&
+    typeof withGold === 'boolean' &&
+    typeof withDesert === 'boolean' &&
     Number.isInteger(islands);
   if (!fits) return null;
   // Only today's settings are taken over, so that ones an older version stored are dropped.
   const config = Object.fromEntries(
-    (Object.keys(DEFAULT_CONFIG) as (keyof GameConfig)[]).map((key) => [key, value[key]]),
+    (Object.keys(DEFAULT_CONFIG) as (keyof GameConfig)[]).map((key) => [key, stored[key]]),
   ) as unknown as GameConfig;
   return normalizeConfig(config, config);
 }

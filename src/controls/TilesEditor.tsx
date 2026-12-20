@@ -1,7 +1,7 @@
 import { TerrainIcon } from '../board/pieces';
-import { seaRange, terrainLimits } from '../engine';
+import { seaRange, switchedOff, terrainLimits, wantedTerrain } from '../engine';
 import { useT } from '../i18n';
-import { LAND, terrainCounts } from '../state/config';
+import { LAND } from '../state/config';
 import { useAppStore } from '../state/store';
 import { Button } from '../ui/Button';
 import { Stepper } from '../ui/Stepper';
@@ -10,7 +10,7 @@ export function TilesEditor() {
   const t = useT();
   const config = useAppStore((state) => state.config);
   const setConfig = useAppStore((state) => state.setConfig);
-  const counts = terrainCounts(config);
+  const counts = wantedTerrain(config);
 
   if (!config.seafarers) {
     return (
@@ -41,7 +41,7 @@ export function TilesEditor() {
             value={value}
             // Sea takes up the difference, so its limits bound every other stepper.
             min={Math.max(0, value - (sea.max - counts.sea))}
-            max={Math.min(limits[terrain], value + (counts.sea - sea.min))}
+            max={switchedOff(config, terrain) ? 0 : Math.min(limits[terrain], value + (counts.sea - sea.min))}
             onChange={(next) => setConfig({ terrainOverride: { ...config.terrainOverride, [terrain]: next } })}
           />
         );

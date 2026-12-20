@@ -44,7 +44,7 @@ it('takes the number tokens from the right boxes', () => {
   const base = pieceList(generateBoard(CONFIG_FOR.base56, 1).board).numbers;
   expect([taken(base, 'ext56'), sum(base.map((r) => r.total))]).toEqual([28, 28]);
   const main = pieceList(generateBoard(CONFIG_FOR.main56, 1).board).numbers;
-  expect([taken(main, 'ext56'), taken(main, 'sea'), taken(main, 'base')]).toEqual([28, 10, 0]);
+  expect([taken(main, 'ext56'), taken(main, 'sea'), taken(main, 'base')]).toEqual([28, 9, 0]);
 });
 
 it('takes the sea the own boxes lack from the extensions', () => {

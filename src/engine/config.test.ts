@@ -10,7 +10,7 @@ const tokens = (preset: Preset) => NUMBERS.reduce((sum, n) => sum + preset.numbe
 
 it('knows the limits', () => {
   expect(terrainLimits(CONFIG_FOR.main34)).toEqual({ wood: 5, wool: 5, grain: 5, brick: 5, ore: 5, gold: 2, desert: 4 });
-  expect(seaRange(CONFIG_FOR.main34)).toEqual({ min: 10, max: 21 });
+  expect(seaRange(CONFIG_FOR.main34)).toEqual({ min: 10, max: 22 });
   expect(seaRange(CONFIG_FOR.main56)).toEqual({ min: 12, max: 31 });
   // The random map for 4 needs more sea than its own two boxes hold.
   expect(seaRange(CONFIG_FOR.new4)).toEqual({ min: 10, max: 23 });
@@ -40,6 +40,30 @@ it('ignores an override whose sea is out of range', () => {
   expect(resolvePreset({ ...CONFIG_FOR.main34, terrainOverride: tooMuchSea }).preset).toBe(PRESETS.main34);
   // 32 cells and 31 land tiles leave 1 sea hex, below the minimum of 7.
   expect(resolvePreset({ ...CONFIG_FOR.isles3, terrainOverride: tooLittleSea }).preset).toBe(PRESETS.isles3);
+});
+
+it('puts at most 2 gold rivers on an official map', () => {
+  for (const id of PRESET_IDS) expect(PRESETS[id].terrain.gold).toBeLessThanOrEqual(2);
+});
+
+it.each(['main34', 'main56'] as const)('turns switched off gold and desert of %s into sea', (id) => {
+  const config: GameConfig = { ...CONFIG_FOR[id], withGold: false, withDesert: false };
+  const { preset } = resolvePreset(config);
+  const { sea, gold, desert } = PRESETS[id].terrain;
+  expect(preset.terrain).toMatchObject({ gold: 0, desert: 0, sea: sea + gold + desert });
+  const { board } = generateBoard(config, 1);
+  expect(board.terrain.filter((t) => t === 'gold' || t === 'desert')).toHaveLength(0);
+  expect(board.numbers.filter((n) => n !== null)).toHaveLength(tokens(preset));
+});
+
+it('keeps one desert on the large map, for which the boxes lack a sea tile', () => {
+  const config: GameConfig = { ...CONFIG_FOR.large56, withGold: false, withDesert: false };
+  expect(resolvePreset(config).preset.terrain).toMatchObject({ gold: 0, desert: 1, sea: 31 });
+});
+
+it('has no switches without Seafarers', () => {
+  const config: GameConfig = { ...CONFIG_FOR.base34, withGold: false, withDesert: false };
+  expect(resolvePreset(config).preset).toBe(PRESETS.base34);
 });
 
 it('has tokens for the fullest map', () => {

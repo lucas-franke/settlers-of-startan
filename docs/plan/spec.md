@@ -67,8 +67,8 @@ Where to take pieces from, filled in this order until the count is reached:
 | `base34` | Base game | 3 4 5 4 3 | 19 | 0 | 1 | 0 | 4 | 4 | 4 | 3 | 3 | 9 |
 | `base56` | Base + 5–6 | 3 4 5 6 5 4 3 | 30 | 0 | 2 | 0 | 6 | 6 | 6 | 5 | 5 | 11 |
 | `main34` | Zu neuen Ufern | L = 7 | 46 | 19 | 1 | 2 | 5 | 5 | 5 | 4 | 5 | 9 |
-| `main56` | own mix (*) | L = 9 | 60 | 20 | 2 | 3 | 7 | 7 | 7 | 7 | 7 | 11 |
-| `large56` | own mix (*) | L = 10 | 67 | 27 | 2 | 3 | 7 | 7 | 7 | 7 | 7 | 11 |
+| `main56` | own mix (*) | L = 9 | 60 | 21 | 2 | 2 | 7 | 7 | 7 | 7 | 7 | 11 |
+| `large56` | own mix (*) | L = 10 | 67 | 28 | 2 | 2 | 7 | 7 | 7 | 7 | 7 | 11 |
 | `isles3` | Vier Inseln, 3 pl. | L = 5 | 32 | 17 | 0 | 0 | 3 | 3 | 3 | 3 | 3 | 8 |
 | `isles4` | Vier Inseln, 4 pl. | L = 6 | 39 | 18 | 0 | 0 | 4 | 5 | 4 | 4 | 4 | 10 |
 | `isles5` | Fünf Inseln | L = 8 | 53 | 26 | 0 | 0 | 6 | 6 | 5 | 5 | 5 | 10 |
@@ -87,7 +87,7 @@ Number tokens per preset:
 | `base34` | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 18 |
 | `base56` | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 28 |
 | `main34` | 2 | 3 | 3 | 3 | 2 | 3 | 3 | 3 | 3 | 1 | 26 |
-| `main56`, `large56` | 3 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 38 |
+| `main56`, `large56` | 3 | 4 | 4 | 3 | 4 | 4 | 4 | 4 | 4 | 3 | 37 |
 | `isles3` | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 2 | 1 | 1 | 15 |
 | `isles4` | 1 | 2 | 3 | 2 | 2 | 2 | 3 | 3 | 2 | 1 | 21 |
 | `isles5` | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 27 |
@@ -211,6 +211,8 @@ export interface GameConfig {
   large: boolean;                             // only 5–6 players, mainland or islands
   islands: number;
   terrainOverride: Partial<Record<Exclude<Terrain, 'sea'>, number>> | null; // Seafarers only; sea fills the rest
+  withGold: boolean;                          // Seafarers only; off turns its tiles into sea
+  withDesert: boolean;                        // Seafarers only; off turns its tiles into sea
   rules: Rules;
 }
 
@@ -244,7 +246,7 @@ export interface PieceList { terrain: PieceRow<Terrain>[]; numbers: PieceRow<Num
 export interface ResourceStats { resource: Resource; tiles: number; pips: number } // pips = sum of dots
 
 // functions, all pure
-resolvePreset(config): { preset: Preset; shape: Shape }            // applies terrainOverride, adjusts numbers
+resolvePreset(config): { preset: Preset; shape: Shape }            // applies terrainOverride and the switches, adjusts numbers
 islandRange(config): { min: number; max: number; default: number } | null
 terrainLimits(config): Record<Exclude<Terrain, 'sea'>, number>     // most the boxes in play contain
 seaRange(config): { min: number; max: number }
@@ -384,6 +386,9 @@ Speak like the family at the table. A button keeps its name everywhere. No excla
 | spreadReds | 6 und 8 auf alle Rohstoffe verteilen | Spread 6 and 8 across resources |
 | noDuplicateNumberPerResource | Keine Zahl doppelt je Rohstoff | No number twice on one resource |
 | desert | Wüste: überall, Küste, innen | Desert: anywhere, coast, inland |
+| withGold | Mit Goldfluss | With gold river |
+| withDesert | Mit Wüste | With desert |
+| desertStays | Eine Wüste bleibt: Für diese große Karte reichen die Meerfelder sonst nicht. | One desert stays: otherwise there are not enough sea tiles for this large map. |
 | goldWithoutReds | Gold nie mit 6 oder 8 | Gold never with 6 or 8 |
 | goldOffMainIsland | Gold nur auf kleinen Inseln | Gold only on small islands |
 | spreadHarbours | Abstand zwischen Häfen | Space between harbours |

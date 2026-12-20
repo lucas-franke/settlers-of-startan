@@ -38,6 +38,8 @@ export interface GameConfig {
   large: boolean;                             // only 5–6 players, mainland or islands
   islands: number;
   terrainOverride: Partial<Record<Exclude<Terrain, 'sea'>, number>> | null; // Seafarers only; sea fills the rest
+  withGold: boolean;                          // Seafarers only; off turns its tiles into sea
+  withDesert: boolean;                        // Seafarers only; off turns its tiles into sea
   rules: Rules;
 }
 

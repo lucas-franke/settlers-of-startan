@@ -172,6 +172,12 @@ describe('stored data', () => {
     expect(state().board.presetId).toBe('main34');
   });
 
+  it('keeps settings stored before the gold and desert switches', async () => {
+    const { withGold: _gold, withDesert: _desert, ...old } = { ...DEFAULT_CONFIG, players: 3 as const };
+    await load(JSON.stringify({ state: { config: old, board: 'damaged' }, version: 0 }));
+    expect(state().config).toEqual({ ...DEFAULT_CONFIG, players: 3 });
+  });
+
   it('loads what an older version stored: its settings without the harbour mode, and a new map', async () => {
     const old = { ...DEFAULT_CONFIG, players: 4, mapKind: 'islands', harbourMode: 'shuffled' };
     const board = fakeBoard({ ...DEFAULT_CONFIG, players: 4, mapKind: 'islands' }, 1);

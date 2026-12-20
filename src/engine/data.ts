@@ -81,8 +81,8 @@ export const PRESETS: Record<PresetId, Preset> = {
   base34: preset('base34', [3, 4, 5, 4, 3], terrain(0, 1, 0, 4, 4, 4, 3, 3), numbers(1, 2, 2, 2, 2, 2, 2, 2, 2, 1), 9),
   base56: preset('base56', [3, 4, 5, 6, 5, 4, 3], terrain(0, 2, 0, 6, 6, 6, 5, 5), numbers(2, 3, 3, 3, 3, 3, 3, 3, 3, 2), 11),
   main34: preset('main34', rows(7), terrain(19, 1, 2, 5, 5, 5, 4, 5), numbers(2, 3, 3, 3, 2, 3, 3, 3, 3, 1), 9),
-  main56: preset('main56', rows(9), terrain(20, 2, 3, 7, 7, 7, 7, 7), numbers(3, 4, 4, 4, 4, 4, 4, 4, 4, 3), 11),
-  large56: preset('large56', rows(10), terrain(27, 2, 3, 7, 7, 7, 7, 7), numbers(3, 4, 4, 4, 4, 4, 4, 4, 4, 3), 11),
+  main56: preset('main56', rows(9), terrain(21, 2, 2, 7, 7, 7, 7, 7), numbers(3, 4, 4, 3, 4, 4, 4, 4, 4, 3), 11),
+  large56: preset('large56', rows(10), terrain(28, 2, 2, 7, 7, 7, 7, 7), numbers(3, 4, 4, 3, 4, 4, 4, 4, 4, 3), 11),
   isles3: preset('isles3', rows(5), terrain(17, 0, 0, 3, 3, 3, 3, 3), numbers(1, 1, 2, 1, 2, 2, 2, 2, 1, 1), 8),
   isles4: preset('isles4', rows(6), terrain(18, 0, 0, 4, 5, 4, 4, 4), numbers(1, 2, 3, 2, 2, 2, 3, 3, 2, 1), 10),
   isles5: preset('isles5', rows(8), terrain(26, 0, 0, 6, 6, 5, 5, 5), numbers(2, 3, 3, 3, 3, 3, 3, 3, 2, 2), 10),
@@ -154,5 +154,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   large: false,
   islands: 4,
   terrainOverride: null,
+  withGold: true,
+  withDesert: true,
   rules: DEFAULT_RULES,
 };
