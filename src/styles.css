@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/kreon';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --color-sea: #1f6f8b;
+  --color-sea-tile: #4fa9c6;
+  --color-tray: #f3f8f9;
+  --color-line: #cfe0e4;
+  --color-ink: #12303b;
+  --color-sun: #f2be3a;
+  --color-red: #b3261e;
+
+  --color-wood: #2f6b3c;
+  --color-wool: #9ccb5a;
+  --color-grain: #f0be3a;
+  --color-brick: #c4552d;
+  --color-ore: #8a93a3;
+  --color-desert: #e6d5a8;
+  --color-gold: #7b4a1e;
+
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Kreon Variable', Georgia, serif;
+
+  /* Only the five sizes of the design, so nothing smaller than 14 px can slip in. */
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 2.5rem;
+  --text-2xl--line-height: 1.1;
+
+  --radius-control: 12px;
+  --shadow-drawer: 0 -8px 32px rgb(18 48 59 / 0.3);
+}
+
+/* Laying a new map (BoardView). */
+@keyframes lay-tile {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes lay-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer base {
+  body {
+    background: var(--color-sea);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* Ink is too weak against the sea; use `on-sea` around controls that sit on the page background. */
+  .on-sea :focus-visible {
+    outline-color: var(--color-sun);
+  }
+
+  .on-sea .on-light :focus-visible {
+    outline-color: var(--color-ink);
+  }
+}
